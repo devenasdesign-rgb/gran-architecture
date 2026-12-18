@@ -14,15 +14,12 @@ html{--pad:20px;font-size:15px}main{max-width:620px}section,footer{margin-bottom
 .diagram{position:relative;grid-template-rows:repeat(3,minmax(11vw,auto)) auto}
 .diagram article{position:relative}
 .house a{width:12px;height:12px;font-size:0;background:var(--fg);border:2px solid var(--bg)}
-.house a:after,.house a:before{content:'';position:absolute;pointer-events:none;border-top:1.5px dashed var(--fg);filter:drop-shadow(0 1px 1px black);transform-origin:left}
-.house a:after{width:4vw;top:50%;left:50%;transform:rotate(225deg)}
-.house a:before{right:calc(50% + 2.8vw);top:calc(50% - 2.8vw);width:15vw}
-.house a:nth-of-type(3):before{width:13vw}
-.house a:nth-of-type(4):before{left:calc(50% + 2.8vw);width:13vw}
-.house a:nth-of-type(4):after{transform:rotate(-45deg)}
-.house a:first-of-type:after{transform:rotate(45deg);width:8vw}
-.house a:first-of-type:before{left:calc(50% + 5.65vw);top:calc(50% + 5.65vw);width:5vw}
 }
 @media(min-width:801px) and (max-width:1120px){#top{background-size:cover}.facts{gap:1.4rem}header{gap:1rem}header .btn{padding:0 12px}.cards h3{overflow-wrap:anywhere}.head h2{font-size:1.55rem}}
 .brand{letter-spacing:0;font-size:min(26vw,435px)}
 @media(max-width:800px){.brand{font-size:min(25vw,152px)}}
+
+.diagram svg{display:none}
+@media(min-width:1051px){.diagram svg{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 1px 1px #000)}.diagram b{display:inline-block}#part0{justify-self:center}}
+@media(min-width:1121px){#top{background-image:linear-gradient(180deg,#0004,transparent 30%,#0001 50%,#080b0055 92%,var(--bg)),url(assets/2d20.webp);background-size:cover,169.5% auto;background-position:center,73% 78%}}
+@media(max-width:800px){#top{background-image:linear-gradient(#0f140070,#0f140082),url(assets/2d20.webp);background-position:72% center}.facts{font-size:clamp(10px,2.8vw,13px)}}

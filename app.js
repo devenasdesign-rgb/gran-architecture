@@ -62,3 +62,20 @@ all('[data-doc]').forEach(b=>b.onclick=()=>show('<h3>'+b.textContent.replace('�
 $('.file input').onchange=e=>$('.file span').textContent=e.target.files[0]?.name||'＋ Прикрепить файл'
 $('form').onsubmit=e=>{e.preventDefault();show('<h3>Демонстрация формы</h3><p>Поля заполнены. Заявка и файлы никуда не отправлены.</p>')}
 
+const diagram=$('.diagram'),lines=document.createElementNS('http://www.w3.org/2000/svg','svg')
+lines.setAttribute('aria-hidden','true')
+diagram.append(lines)
+function draw(){
+ if(innerWidth<1051)return
+ const bounds=diagram.getBoundingClientRect()
+ lines.innerHTML=all('.house a').map((a,i)=>{
+ const b=a.getBoundingClientRect(),target=$(a.hash+' b').getBoundingClientRect()
+ const x=b.left+b.width/2-bounds.left,y=b.top+b.height/2-bounds.top
+ const X=(i===3||i===0?target.left-12:target.right+12)-bounds.left,Y=target.top+target.height/2-bounds.top
+ const elbow=x+Math.sign(X-x)*Math.min(Math.abs(Y-y),Math.abs(X-x)-6)
+ return '<polyline points="'+X+','+Y+' '+elbow+','+Y+' '+x+','+y+'" stroke="#f7f9e1" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>'
+ }).join('')
+}
+new ResizeObserver(draw).observe(diagram)
+document.fonts.ready.then(draw)
+window.addEventListener('resize',draw)
