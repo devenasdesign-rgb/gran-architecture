@@ -46,7 +46,7 @@ projects.forEach(([name,photo,desc,,,,,price],i)=>{
    updateCards()
    if(phone.matches){
      const top=before+i*132
-     if(top<60||top+430>innerHeight)window.scrollBy({top:top-80,behavior:reduce.matches?'instant':'smooth'})
+     if(top<header.offsetHeight||top+430>innerHeight)window.scrollBy({top:top-header.offsetHeight-20,behavior:reduce.matches?'instant':'smooth'})
    }
  }
  card.querySelector('.view').onclick=()=>openProject(i)
