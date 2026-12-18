@@ -111,3 +111,5 @@ header .btn{min-height:40px;font-size:15px}
  nav.open{inset:100% 0 auto;max-height:calc(100dvh - var(--header-height));overflow:auto;padding:0 max(20px,calc(50% - 290px)) 20px}
 }
 header img{max-width:120px}
+
+section small:has(+ h2){font-size:14px;opacity:.6}
