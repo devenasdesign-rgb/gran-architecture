@@ -141,13 +141,26 @@ $('form').onsubmit=e=>{e.preventDefault();show('<h3>Демонстрация ф�
 const diagram=$('.diagram'),lines=document.createElementNS('http://www.w3.org/2000/svg','svg')
 lines.setAttribute('aria-hidden','true')
 diagram.append(lines)
+const markers=all('.house button')
+const parts=all('.diagram article')
+markers.forEach((marker,i)=>{
+ marker.onclick=()=>{
+  const opening=marker.getAttribute('aria-expanded')==='false'
+  markers.forEach((button,j)=>{
+   const selected=opening && i===j
+   button.setAttribute('aria-expanded',String(selected))
+   parts[j].classList.toggle('selected',selected)
+   parts[j].querySelector('.material-copy').setAttribute('aria-hidden',String(!selected))
+  })
+ }
+})
 function draw(){
  if(innerWidth<1051)return
  const bounds=diagram.getBoundingClientRect()
- lines.innerHTML=all('.house a').map((a,i)=>{
- const b=a.getBoundingClientRect(),target=$(a.hash+' b').getBoundingClientRect()
+ lines.innerHTML=markers.map((a,i)=>{
+ const b=a.getBoundingClientRect(),target=parts[i].querySelector('b').getBoundingClientRect()
  const x=b.left+b.width/2-bounds.left,y=b.top+b.height/2-bounds.top
- const X=(i===3||i===0?target.left-12:target.right+12)-bounds.left,Y=target.top+target.height/2-bounds.top
+ const X=(i===3||i===2||i===0?target.left-12:target.right+12)-bounds.left,Y=target.top+target.height/2-bounds.top
  const elbow=x+Math.sign(X-x)*Math.min(Math.abs(Y-y),Math.abs(X-x)-6)
  return '<polyline points="'+X+','+Y+' '+elbow+','+Y+' '+x+','+y+'" stroke="#f7f9e1" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>'
  }).join('')
