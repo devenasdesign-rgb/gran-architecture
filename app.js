@@ -127,7 +127,8 @@ else {
 const total=Math.round(answers[2]*[8400000,11200000,13300000][answers[4]]/128/1000)*1000
 body=`<h2>от ${total.toLocaleString('ru-RU')} ₽</h2><b>${answers[2]} м² · ${questions[4][answers[4]+2]}</b><p>Демонстрационная оценка по площади и комплектации на основе цен дома «Сосны» 128 м². Этажность, участок, сроки и режим проживания уточняются при подготовке сметы.</p><a class="btn" href="#contact">Обсудить расчёт ↗</a>`
 }
-quiz.innerHTML=`<aside><span>${q?'Шаг '+(step+1)+' из 6':'Предварительный расчёт'}</span><progress max="6" value="${Math.min(6,step+1)}"></progress><h3>${q?q[0]:'Стоимость дома'}</h3><p>Без регистрации и номера телефона</p></aside><div>${body}<div class="actions"><button id="back" ${step?'':'hidden'}>← Назад</button><button class="btn" id="next">${!q?'Начать заново':step===5?'Рассчитать →':'Далее　→'}</button></div></div>`
+const title=q?q[0]:'Стоимость дома'
+quiz.innerHTML=`<aside><span>${q?'Шаг '+(step+1)+' из 6':'Предварительный расчёт'}<span class="phone-title">　/　${title}</span></span><progress max="6" value="${Math.min(6,step+1)}"></progress><h3>${title}</h3>${q?'<p>'+(step===2?'Введите площадь':'Выберите один вариант')+'</p>':''}</aside><div>${body}</div><div class="actions"><span>Без регистрации и номера телефона</span><button id="back" ${step?'':'hidden'}>← Назад</button><button class="btn" id="next">${!q?'Начать заново':step===5?'Рассчитать →':'Далее　→'}</button></div>`
 all('.choice').forEach(b=>b.onclick=()=>{answers[step]=+b.dataset.index;renderQuiz();all('.choice')[answers[step]].focus({preventScroll:true})})
 $('#back').onclick=()=>{step--;renderQuiz()}
 $('#next').onclick=()=>{if(step===2){if(!$('#area').reportValidity())return;answers[2]=+$('#area').value}if(!q){step=0;answers=[0,0,128,0,0,0]}else step++;renderQuiz()}
@@ -154,6 +155,7 @@ markers.forEach((marker,i)=>{
   })
  }
 })
+if(matchMedia('(max-width:1050px)').matches) markers[0].click()
 function draw(){
  if(innerWidth<1051)return
  const bounds=diagram.getBoundingClientRect()
@@ -250,7 +252,7 @@ if ('IntersectionObserver' in window && Element.prototype.animate && !reduce.mat
   }
  }, {rootMargin:'0px 0px 12px 0px'})
  all(`.head > *, .cards article, .filters, #catalog, #custom article,
-      #price > img, #price > div, #calc > h2, #calc > p, #quiz,
+      #price > img, #price > div, .estimate,
       .diagram, #case, #tabs, .steps article, #about .split > *,
       .team article, #faq > div:first-child, #faq details,
       #contact > *, footer .brand, footer .links, footer .bottom`)
