@@ -211,7 +211,5 @@ section small:has(+ h2){font-size:14px;opacity:.6}
 #loading-plan [role=progressbar]{width:min(76vw,51vh,430px)}
 #loading-plan svg{display:block;width:100%;height:auto}
 #loading-plan text{stroke:none;fill:currentColor;text-anchor:middle;letter-spacing:1.5px}
-.load-label{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:12px;border-top:1px solid var(--line);font:500 14px Tight,Arial,sans-serif;font-variant-numeric:tabular-nums}
-.load-label span:first-child{font-weight:700;letter-spacing:.13em}
 body:has(#loading-plan:not(.finished)) :is(.hero,.facts,header){animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){#loading-plan{display:none}}

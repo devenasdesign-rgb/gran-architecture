@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ГРАНЬ — архитектура и строительство загородных домов</title><link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="mobile.css?v=12"><link rel="stylesheet" href="refine.css?v=14"><link rel="preload" media="(min-width:801px)" as="image" fetchpriority="high" href="assets/hero.png"><link rel="preload" media="(max-width:800px)" as="image" fetchpriority="high" href="assets/hero-phone.jpg"><script defer src="app.js?v=12"></script>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ГРАНЬ — архитектура и строительство загородных домов</title><link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="mobile.css?v=12"><link rel="stylesheet" href="refine.css?v=15"><link rel="preload" media="(min-width:801px)" as="image" fetchpriority="high" href="assets/hero.png"><link rel="preload" media="(max-width:800px)" as="image" fetchpriority="high" href="assets/hero-phone.jpg"><script defer src="app.js?v=12"></script>
 <body><main>
 <section id="top"><header><a href="#top"><img src="assets/logo.svg" alt="ГРАНЬ"></a><button id="menu" aria-expanded="false">Меню ☰</button><nav><a href="#projects">Проекты</a><a href="#price">Стоимость</a><a href="#tech">Технологии</a><a href="#about">О компании</a><a href="#contact">Контакты</a></nav><a class="btn" href="#contact">Обсудить проект ↗</a></header>
 <div class="hero"><p>Москва и Московская область</p><h1>Проектируем и строим современные загородные дома</h1><div class="actions"><p>Адаптируем готовые проекты или создаём индивидуальные с учётом вашего участка, бюджета и образа жизни семьи.</p><a class="btn" href="#calc">Рассчитать стоимость ↗</a><a class="btn" href="#projects">Смотреть проекты ↓</a></div></div>
@@ -23,9 +23,8 @@
  const plan = document.querySelector('.drawing svg').cloneNode(true)
  const overlay = document.createElement('div')
  overlay.id = 'loading-plan'
- overlay.innerHTML = '<div role="progressbar" aria-label="Загрузка сайта" aria-valuenow="0"><div class="load-label"><span>ГРАНЬ</span><span>0%</span></div></div>'
+ overlay.innerHTML = '<div role="progressbar" aria-label="Загрузка сайта" aria-valuenow="0"></div>'
  const meter = overlay.firstElementChild
- const number = meter.querySelector('span:last-child')
  plan.setAttribute('aria-hidden','true')
  meter.prepend(plan)
  document.body.append(overlay)
@@ -51,7 +50,7 @@
  let progress = 0, target = 10, last = performance.now()
  function frame(time) {
   if (done) return
-  progress = Math.min(target,progress + Math.min(48,time-last)/8)
+  progress = Math.min(target,progress + Math.min(48,time-last)/14)
   last = time
   for (const mark of strokes) {
    const value = Math.max(0,Math.min(1,(progress/100-mark.start)/.16))
@@ -62,7 +61,6 @@
   }
   const percent = Math.floor(progress)
   meter.setAttribute('aria-valuenow',percent)
-  number.textContent = percent+'%'
   if (progress === 100) dismiss()
   else if (progress < target) requestAnimationFrame(frame)
  }
