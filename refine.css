@@ -202,6 +202,6 @@ section small:has(+ h2){font-size:14px;opacity:.6}
  #quiz #back:not([hidden])+#next{margin-left:auto}
  #quiz::after{content:none}
 }
-@media(min-width:1121px){
- #top{background-size:cover,170% auto;background-position:center,73% 80%}
+@media(min-width:801px){
+ #top{background-size:cover;background-position:center,94% 50%}
 }
