@@ -79,3 +79,10 @@ footer>p{text-align:left}.photos{aspect-ratio:1.25}.photos button{width:36px;hei
 .photos{aspect-ratio:1.45}
 }
 @media(prefers-reduced-motion:reduce){.home-card .info,.home-card.expanded .info{transition:none}}
+.drawing{align-self:start;width:100%;max-width:100%;margin-inline:auto}
+.drawing svg{display:block;width:100%;height:auto;max-height:35rem}
+.drawing text{stroke:none;fill:currentColor;text-anchor:middle;letter-spacing:1.5px}
+.legend{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:.88rem;margin-top:.7rem;gap:8px}
+.legend button{min-height:44px}
+@media(max-width:800px){.drawing{order:-1;margin-bottom:26px}.legend{font-size:clamp(11px,3.3vw,14px)}}
+@media(prefers-reduced-motion:reduce){.legend button{display:none}}

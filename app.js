@@ -174,3 +174,35 @@ all('details').forEach(item=>{
   current.onfinish=()=>{item.open=expanding;item.style.overflow='';item.classList.remove('closing');current=null}
  }
 })
+
+const drawing=$('.drawing')
+const timings=[[0,350,480],[240,790,720],[970,660,580],[1480,1180,460],[2350,620,510],[2980,340,520]]
+let drafting=[]
+function plot(wait=false){
+ drafting.forEach(anim=>anim.cancel())
+ drafting=[]
+ if(reduce.matches)return
+ timings.forEach(([start,spread,duration],phase)=>{
+  const items=all('.drawing [data-phase="'+phase+'"] :is(path,rect,circle,text)')
+  items.forEach((item,index)=>{
+   const label=item.tagName==='text'
+   const length=label?0:item.getTotalLength()+1
+   const frames=label?[{opacity:0},{opacity:1}]:[{strokeDasharray:length+'px',strokeDashoffset:length+'px'},{strokeDasharray:length+'px',strokeDashoffset:'0px'}]
+   const anim=item.animate(frames,{duration,delay:start+spread*index/items.length,fill:'backwards',easing:'cubic-bezier(.36,.04,.3,1)'})
+   if(wait)anim.pause()
+   drafting.push(anim)
+  })
+ })
+}
+if('IntersectionObserver' in window && drawing.animate && !reduce.matches){
+ plot(true)
+ const observer=new IntersectionObserver(entries=>{
+  if(entries.some(entry=>entry.isIntersecting)){
+   drafting.forEach(anim=>anim.play())
+   observer.disconnect()
+  }
+ },{rootMargin:'0px 0px -12% 0px'})
+ observer.observe(drawing)
+}
+$('.legend button').onclick=()=>plot()
+reduce.addEventListener('change',()=>{if(reduce.matches)drafting.forEach(anim=>anim.cancel())})
