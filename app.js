@@ -12,19 +12,91 @@ const projects=[
 ['Горизонт','1aac','Одноэтажный дом с плоской кровлей, панорамным остеклением и мастер-спальней с собственной гардеробной.',176,1,3,2,'11 800 000',[1]],
 ['Склон','c092','Двухэтажный дом со вторым светом, рабочим кабинетом и отдельной гостевой спальней.',218,2,4,3,'15 600 000',[2,3]],
 ['Тишина','ff54','Барнхаус с высокими потолками, панорамными окнами и выходом на террасу из гостиной.',96,1,2,1,'8 000 000',[4]]]
+const gallery=[
+ ['227d','1965','0b85','c2f1'],
+ ['1aac','e33f','e14f','2d20'],
+ ['c092','6088','d050','7519'],
+ ['ff54','a832','9002','0346']
+]
+const captions=['Фасад','Терраса','Гостиная','Вечерний фасад']
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const phone=matchMedia('(max-width: 800px)')
+const catalog=$('#catalog')
 let filter=0,selected=0
-function catalog(){
-const items=projects.map((_,i)=>i).filter(i=>!filter||(filter===3?i===3:projects[i][4]===filter))
-if(!items.includes(selected))selected=items[0]
-const [name,photo,desc,area,floors,rooms,baths,price,plans]=projects[selected]
-const spec=[area+' м²',floors===1?'1 этаж':'2 этажа',rooms+' спальни',baths===1?'1 санузел':baths+' санузла']
-all('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.filter===filter))
-$('#catalog').innerHTML=`<article class="project" style="--photo:url(assets/${photo}.webp)"><h3>${name}</h3><p>${desc}</p><div class="spec">${spec.map(v=>'<span>'+v+'</span>').join('')}</div><div class="actions"><strong>от ${price} ₽</strong><button class="btn" id="view">Смотреть проект ↗</button></div></article>`+items.filter(i=>i!==selected).map(i=>`<button aria-label="${projects[i][0]}" class="preview" data-item="${i}" style="--photo:url(assets/${projects[i][1]}.webp)">0${i+1}</button>`).join('')
-all('[data-item]').forEach(b=>b.onclick=()=>{selected=+b.dataset.item;catalog();$('#catalog').scrollIntoView()})
-$('#view').onclick=()=>show(`<h2>${name}</h2><p>${desc}</p><b>${spec.join(' · ')}</b>${plans.map((p,j)=>'<img src="assets/plan'+p+'.png" alt="План этажа '+(j+1)+'">').join('')}<p>Тёплый контур от ${price} ₽</p><a class="btn" href="#contact">Обсудить проект ↗</a>`)
+function features(i){
+ const [,,,area,floors,rooms,baths]=projects[i]
+ return [area+' м²',floors===1?'1 этаж':'2 этажа',rooms+' спальни',baths===1?'1 санузел':baths+' санузла']
 }
-all('[data-filter]').forEach(b=>b.onclick=()=>{filter=+b.dataset.filter;catalog()})
-catalog()
+projects.forEach(([name,photo,desc,,,,,price],i)=>{
+ const card=document.createElement('article')
+ card.className='home-card'
+ card.innerHTML=`<img class="cover" loading="lazy" src="assets/${photo}.webp" alt="">
+ <button aria-controls="info-${i}" aria-label="Раскрыть проект ${name}" class="preview" data-item="${i}">0${i+1}</button>
+ <div class="info" id="info-${i}"><h3>${name}</h3><p>${desc}</p>
+ <div class="spec">${features(i).map(v=>'<span>'+v+'</span>').join('')}</div>
+ <div class="actions"><strong>от ${price} ₽</strong><button class="btn view">Смотреть проект ↗</button></div></div>`
+ catalog.append(card)
+ card.querySelector('.preview').onclick=()=>{
+   const before=catalog.getBoundingClientRect().top
+   selected=i
+   updateCards()
+   if(phone.matches){
+     const top=before+i*132
+     if(top<0||top+430>innerHeight)window.scrollBy({top:top-18,behavior:reduce.matches?'instant':'smooth'})
+   }
+ }
+ card.querySelector('.view').onclick=()=>openProject(i)
+})
+function updateCards(){
+ const visible=projects.map((_,i)=>!filter||(filter===3?i===3:projects[i][4]===filter))
+ if(!visible[selected])selected=visible.indexOf(true)
+ all('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.filter===filter))
+ all('.home-card').forEach((el,i)=>{
+   const open=selected===i
+   el.hidden=!visible[i]
+   el.classList.toggle('expanded',open)
+   const btn=el.querySelector('.preview')
+   btn.setAttribute('aria-expanded',open)
+   btn.tabIndex=open?-1:0
+   el.querySelector('.info').inert=!open
+   if(open&&document.activeElement===btn)el.querySelector('.view').focus({preventScroll:true})
+ })
+}
+all('[data-filter]').forEach(b=>b.onclick=()=>{filter=+b.dataset.filter;updateCards()})
+updateCards()
+function openProject(i){
+ const [name,,,area,,,,price,plans]=projects[i]
+ const slides=gallery[i].map((code,k)=>[code+'.webp',captions[k]]).concat(plans.map((p,j)=>['plan'+p+'.png',plans.length>1?'План этажа '+(j+1):'Планировка']))
+ show(`<div class="project-modal"><small>Проект 0${i+1}　 /　 ${area} м²</small><h2>${name}</h2>
+ <div class="photos">${slides.map(([src,title],k)=>`<img src="assets/${src}" alt="${title} — ${name}" class="${k>=4?'plan ':''}${k===0?'current':''}">`).join('')}
+ <button class="prev" aria-label="Предыдущий кадр">←</button><button class="next" aria-label="Следующий кадр">→</button></div>
+ <div class="strip">${slides.map(([src,title],k)=>`<button aria-label="${title}"><img src="assets/${src}" alt=""></button>`).join('')}</div>
+ <div class="caption" aria-live="polite"></div><p>${projects[i][2]}</p><b>${features(i).join(' · ')}</b><p>Тёплый контур от ${price} ₽</p><a class="btn" href="#contact">Обсудить проект ↗</a></div>`)
+ let pos=0,origin
+ function select(n){
+  pos=(n+slides.length)%slides.length
+  all('.photos img').forEach((el,k)=>el.classList.toggle('current',k===pos))
+  all('.strip button').forEach((el,k)=>el.setAttribute('aria-pressed',k===pos))
+  $('.caption').textContent=slides[pos][1]+'　 /　0'+(pos+1)+' из 0'+slides.length
+ }
+ all('.strip button').forEach((b,k)=>b.onclick=()=>select(k))
+ $('.prev').onclick=()=>select(pos-1)
+ $('.next').onclick=()=>select(pos+1)
+ dialog.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();select(pos+(e.key==='ArrowRight'?1:-1))}}
+ dialog.onclose=()=>{dialog.onkeydown=null}
+ $('.photos').ontouchstart=e=>origin=e.touches[0]
+ $('.photos').ontouchend=e=>{
+  const dx=e.changedTouches[0].clientX-origin.clientX
+  if(Math.abs(dx)>Math.max(45,Math.abs(e.changedTouches[0].clientY-origin.clientY)))select(pos+(dx<0?1:-1))
+ }
+ select(0)
+}
+dialog.addEventListener('click',e=>{
+ if(e.target!==dialog)return
+ const b=dialog.getBoundingClientRect()
+ if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()
+})
+
 const cases=[['Одноэтажный дом в Истре',184,'istra'],['Двухэтажный дом в Одинцове',216,'7519'],['Одноэтажный дом в Дмитрове',142,'2d20'],['Дом на Новой Риге',264,'0346']]
 function renderCase(i){
 const [name,area,image]=cases[i]
@@ -79,3 +151,26 @@ function draw(){
 new ResizeObserver(draw).observe(diagram)
 document.fonts.ready.then(draw)
 window.addEventListener('resize',draw)
+const sizeCards=()=>all('.home-card').forEach(el=>{
+ if(!el.hidden)el.style.setProperty('--open-height',el.querySelector('.info').scrollHeight+'px')
+})
+const sizes=new ResizeObserver(sizeCards)
+all('.home-card .info').forEach(el=>sizes.observe(el))
+document.fonts.ready.then(sizeCards)
+sizeCards()
+all('details').forEach(item=>{
+ let current
+ item.querySelector('summary').onclick=e=>{
+  if(reduce.matches)return
+  e.preventDefault()
+  const expanding=!item.open||item.classList.contains('closing')
+  const from=item.offsetHeight
+  current?.cancel()
+  item.open=true
+  item.classList.toggle('closing',!expanding)
+  item.style.overflow='hidden'
+  const to=expanding?item.scrollHeight+1:item.querySelector('summary').offsetHeight+1
+  current=item.animate([{height:from+'px'},{height:to+'px'}],{duration:280,easing:'ease-out'})
+  current.onfinish=()=>{item.open=expanding;item.style.overflow='';item.classList.remove('closing');current=null}
+ }
+})
