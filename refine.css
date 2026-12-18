@@ -86,3 +86,28 @@ footer>p{text-align:left}.photos{aspect-ratio:1.25}.photos button{width:36px;hei
 .legend button{min-height:44px}
 @media(max-width:800px){.drawing{order:-1;margin-bottom:26px}.legend{font-size:clamp(11px,3.3vw,14px)}}
 @media(prefers-reduced-motion:reduce){.legend button{display:none}}
+
+/* Keep the type scale for headings and spacing independent of body copy. */
+html{scroll-padding-top:80px}
+body,main section p,.cards p,.steps article p,#custom article p,#price article p,#quiz button.choice,dialog p{font-size:15px;line-height:1.35}
+header{
+ position:fixed;inset:0 0 auto;z-index:50;height:60px;
+ padding-inline:max(var(--pad),calc(50% - 787.5px));
+ font-size:15px;white-space:nowrap;transition:background-color .24s ease
+}
+header.scrolled,header:has(nav.open){background:var(--bg)}
+header .btn{min-height:40px;font-size:15px}
+#menu,header nav a{font-size:15px}
+#quiz .actions{width:100%;gap:10px}
+#next{margin-left:auto}
+@media(min-width:801px) and (max-width:1120px){
+ header{gap:12px}
+ header img{width:120px}
+ header nav{gap:clamp(10px,calc(6vw - 39px),24px)}
+ header .btn{padding-inline:10px;font-size:14px}
+}
+@media(max-width:800px){
+ header{padding-inline:max(20px,calc(50% - 290px))}
+ nav.open{inset:60px 0 auto;max-height:calc(100dvh - 60px);overflow:auto;padding:0 max(20px,calc(50% - 290px)) 20px}
+}
+header img{max-width:132px}

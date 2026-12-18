@@ -1,5 +1,9 @@
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
 const menu=$('#menu'),nav=$('nav'),dialog=$('dialog')
+const header=$('header')
+function updateHeader(){header.classList.toggle('scrolled',window.scrollY>4)}
+window.addEventListener('scroll',updateHeader,{passive:true})
+updateHeader()
 function toggle(on){nav.classList.toggle('open',on);menu.setAttribute('aria-expanded',on);menu.textContent=on?'Закрыть ×':'Меню ☰'}
 menu.onclick=()=>toggle(!nav.classList.contains('open'))
 nav.onclick=()=>toggle(false)
@@ -42,7 +46,7 @@ projects.forEach(([name,photo,desc,,,,,price],i)=>{
    updateCards()
    if(phone.matches){
      const top=before+i*132
-     if(top<0||top+430>innerHeight)window.scrollBy({top:top-18,behavior:reduce.matches?'instant':'smooth'})
+     if(top<60||top+430>innerHeight)window.scrollBy({top:top-80,behavior:reduce.matches?'instant':'smooth'})
    }
  }
  card.querySelector('.view').onclick=()=>openProject(i)
