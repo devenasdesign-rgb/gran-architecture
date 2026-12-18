@@ -210,3 +210,44 @@ if('IntersectionObserver' in window && drawing.animate && !reduce.matches){
 }
 $('.legend button').onclick=()=>plot()
 reduce.addEventListener('change',()=>{if(reduce.matches)drafting.forEach(anim=>anim.cancel())})
+
+// Reveal each group once, leaving content visible if motion is disabled.
+if ('IntersectionObserver' in window && Element.prototype.animate && !reduce.matches) {
+ const active = new Map()
+ const reveal = new IntersectionObserver(entries => {
+  const rows = new Map()
+  for (const entry of entries) {
+   if (!entry.isIntersecting) continue
+   const el = entry.target
+   reveal.unobserve(el)
+   if (reduce.matches || entry.boundingClientRect.top < header.offsetHeight || el.matches(':focus-within')) continue
+   const row = Math.round(entry.boundingClientRect.top / 10)
+   const order = rows.get(row) || 0
+   rows.set(row, order + 1)
+   const photo = el.matches('img,.brand')
+   const frames = photo
+    ? [{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)'}]
+    : [{opacity:0,translate:'0 20px'},{opacity:1,translate:'0 0'}]
+   const motion = el.animate(frames, {
+    duration:photo ? 850 : 620, delay:Math.min(order,3)*75,
+    easing:'cubic-bezier(.22,.72,.21,1)', fill:'backwards'
+   })
+   active.set(el,motion)
+   motion.onfinish = motion.oncancel = () => active.delete(el)
+  }
+ }, {rootMargin:'0px 0px 12px 0px'})
+ all(`.head > *, .cards article, .filters, #catalog, #custom article,
+      #price > img, #price > div, #calc > h2, #calc > p, #quiz,
+      .diagram, #case, #tabs, .steps article, #about .split > *,
+      .team article, #faq > div:first-child, #faq details,
+      #contact > *, footer .brand, footer .links, footer .bottom`)
+  .forEach(el => reveal.observe(el))
+ document.addEventListener('focusin', e => {
+  for (const [el, motion] of active) if (el.contains(e.target)) motion.cancel()
+ })
+ reduce.addEventListener('change', () => {
+  if (!reduce.matches) return
+  reveal.disconnect()
+  active.forEach(motion => motion.cancel())
+ })
+}
